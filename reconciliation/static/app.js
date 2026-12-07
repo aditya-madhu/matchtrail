@@ -53,7 +53,7 @@ function notify(message, error = false) {
 }
 
 async function api(path, options) {
-  if (window.ledgerlineDemo) return window.ledgerlineDemo.request(path, options);
+  if (window.matchTrailDemo) return window.matchTrailDemo.request(path, options);
   const response = await fetch(path, options);
   if (!response.ok) {
     const body = await response.json().catch(() => null);
@@ -238,8 +238,8 @@ function render() {
     view.innerHTML = '<section class="card message">Import your three CSV files to start a reconciliation run.</section>';
     return;
   }
-  if (window.ledgerlineDemo) {
-    window.ledgerlineDemo.setExport(exportLink, run);
+  if (window.matchTrailDemo) {
+    window.matchTrailDemo.setExport(exportLink, run);
   } else {
     exportLink.href = runPath() + "/results.csv";
   }

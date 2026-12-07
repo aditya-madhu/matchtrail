@@ -1,8 +1,8 @@
-# Ledgerline
+# MatchTrail
 
-Ledgerline compares purchase orders, goods receipts, and vendor invoices at the PO-line level. It automatically matches clean invoices, sends exceptions to a review queue with the numbers that triggered each finding, and records reviewer decisions with a timestamp and note.
+MatchTrail compares purchase orders, goods receipts, and vendor invoices at the PO-line level. It automatically matches clean invoices, sends exceptions to a review queue with the numbers that triggered each finding, and records reviewer decisions with a timestamp and note.
 
-**[Try the live demo](https://aditya-madhu.github.io/ledgerline/)** · No sign-in required.
+**[Try the live demo](https://aditya-madhu.github.io/matchtrail/)** · No sign-in required.
 
 The demo opens with 12 sample invoices. Open **INV-1081** in the review queue to compare the 80 units billed with the 60 units received, then record a decision and export the result. You can also select your own CSVs. The matching engine runs in the browser, and the run and review history are saved in that browser.
 
@@ -16,7 +16,7 @@ python -m venv .venv
 .\.venv\Scripts\python -m uvicorn reconciliation.app:app --host 127.0.0.1 --port 8766
 ```
 
-Open [Ledgerline](http://127.0.0.1:8766). The first visit loads the bundled sample into the local SQLite database. Set `INVOICE_DB_PATH` to customize the default path, `data/reconciliation.sqlite3`. The [OpenAPI console](http://127.0.0.1:8766/docs) documents the import, run, review, and export endpoints.
+Open [MatchTrail](http://127.0.0.1:8766). The first visit loads the bundled sample into the local SQLite database. Set `INVOICE_DB_PATH` to customize the default path, `data/reconciliation.sqlite3`. The [OpenAPI console](http://127.0.0.1:8766/docs) documents the import, run, review, and export endpoints.
 
 To use PostgreSQL, install `requirements-postgres.txt`, create an empty database, and set `DATABASE_URL` to its PostgreSQL connection string before starting the server. The app creates its tables on startup. The SQLite path is the default for the standalone demo.
 

@@ -41,7 +41,7 @@ def create_app(store=None):
         store.initialize()
         yield
 
-    app = FastAPI(title="Ledgerline API", version="1.0", lifespan=lifespan)
+    app = FastAPI(title="MatchTrail API", version="1.0", lifespan=lifespan)
     app.mount("/static", StaticFiles(directory=STATIC), name="static")
 
     def get_run(run_id):
@@ -80,7 +80,7 @@ def create_app(store=None):
                 filename = f"{kind}.csv"
                 bundle.writestr(filename, (SAMPLE / filename).read_bytes())
         return Response(archive.getvalue(), media_type="application/zip",
-                        headers={"Content-Disposition": 'attachment; filename="ledgerline-sample.zip"'})
+                        headers={"Content-Disposition": 'attachment; filename="matchtrail-sample.zip"'})
 
     @app.post("/api/runs")
     def upload(orders: UploadFile = File(), receipts: UploadFile = File(), invoices: UploadFile = File()):
@@ -123,7 +123,7 @@ def create_app(store=None):
                 review.get("created_at", ""), review.get("note", ""),
             )))
         return Response(out.getvalue(), media_type="text/csv",
-                        headers={"Content-Disposition": 'attachment; filename="ledgerline-results.csv"'})
+                        headers={"Content-Disposition": 'attachment; filename="matchtrail-results.csv"'})
 
     return app
 

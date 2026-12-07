@@ -39,7 +39,7 @@ self.onmessage = async ({ data: { id, buffers } }) => {
       }
     }
   } catch (error) {
-    console.error("Ledgerline import worker failed.", error);
+    console.error("MatchTrail import worker failed.", error);
     runtime = undefined;
     self.postMessage({ id, unavailable: true });
   }

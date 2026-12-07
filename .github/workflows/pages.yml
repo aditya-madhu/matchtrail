@@ -1,4 +1,4 @@
-name: Publish Ledgerline demo
+name: Publish MatchTrail demo
 
 on:
   push:
@@ -15,7 +15,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: ledgerline-pages
+  group: matchtrail-pages
   cancel-in-progress: false
 
 jobs:

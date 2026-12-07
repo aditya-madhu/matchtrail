@@ -1,4 +1,4 @@
-"""Build a browser-only GitHub Pages bundle from the shared Ledgerline UI."""
+"""Build a browser-only GitHub Pages bundle from the shared MatchTrail UI."""
 
 import argparse
 import json
@@ -33,12 +33,12 @@ def build(output):
         "id": snapshot_id(files), "kind": "demo", "sources": names, "counts": counts, "invoices": invoices,
     }
     (assets / "sample-run.json").write_text(json.dumps(sample_run), encoding="utf-8")
-    with ZipFile(assets / "sample.zip", "w", ZIP_DEFLATED) as archive:
+    with ZipFile(assets / "matchtrail-sample.zip", "w", ZIP_DEFLATED) as archive:
         for kind, name in names.items():
             archive.writestr(name, files[kind])
 
     html = (static / "index.html").read_text(encoding="utf-8")
-    html = html.replace("/static/", "./assets/").replace("/api/sample.zip", "./assets/sample.zip")
+    html = html.replace("/static/", "./assets/").replace("/api/sample.zip", "./assets/matchtrail-sample.zip")
     html = html.replace(
         '  <script src="./assets/app.js" defer></script>',
         '  <script src="./assets/demo-api.js" defer></script>\n  <script src="./assets/app.js" defer></script>',

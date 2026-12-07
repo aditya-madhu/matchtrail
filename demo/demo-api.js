@@ -16,6 +16,7 @@
   function openDatabase() {
     if (!database) {
       database = new Promise((resolve, reject) => {
+        // Retain the existing storage key so a rename preserves browser history.
         const request = indexedDB.open("ledgerline-public-demo", 1);
         request.onupgradeneeded = () => request.result.createObjectStore("runs", { keyPath: "id" });
         request.onsuccess = () => resolve(request.result);
@@ -181,10 +182,10 @@
     const csv = rows.map((row) => row.map(csvField).join(",")).join("\r\n") + "\r\n";
     exportUrl = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));
     link.href = exportUrl;
-    link.download = "ledgerline-results.csv";
+    link.download = "matchtrail-results.csv";
   }
 
-  window.ledgerlineDemo = {
+  window.matchTrailDemo = {
     setExport,
     request(path, { method = "GET", body } = {}) {
       if (path === "/api/runs") return method === "POST" ? importRun(body) : listRuns();
