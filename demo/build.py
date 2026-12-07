@@ -3,6 +3,7 @@
 import argparse
 import json
 import sys
+from hashlib import sha256
 from pathlib import Path
 from shutil import copyfile
 from zipfile import ZIP_DEFLATED, ZipFile
@@ -19,7 +20,7 @@ def build(output):
     static = ROOT / "reconciliation" / "static"
     for name in ("style.css", "app.js"):
         copyfile(static / name, assets / name)
-    for name in ("demo-api.js", "demo-worker.js"):
+    for name in ("demo-api.js", "demo-worker.mjs"):
         copyfile(ROOT / "demo" / name, assets / name)
     copyfile(ROOT / "reconciliation" / "matching.py", assets / "matching.py")
 
@@ -42,6 +43,9 @@ def build(output):
         '  <script src="./assets/app.js" defer></script>',
         '  <script src="./assets/demo-api.js" defer></script>\n  <script src="./assets/app.js" defer></script>',
     )
+    for name in ("demo-api.js", "app.js", "style.css"):
+        fingerprint = sha256((assets / name).read_bytes()).hexdigest()[:12]
+        html = html.replace(f"./assets/{name}", f"./assets/{name}?v={fingerprint}")
     html = html.replace("Local demo", "Public demo · Browser-only")
     html = html.replace(
         "Upload all three UTF-8 CSVs to compare a snapshot.",

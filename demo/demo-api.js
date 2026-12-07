@@ -86,7 +86,7 @@
   }
 
   function startWorker() {
-    worker = new Worker("./assets/demo-worker.js");
+    worker = new Worker("./assets/demo-worker.mjs", { type: "module" });
     worker.onmessage = ({ data }) => {
       const request = pending.get(data.id);
       if (!request) return;

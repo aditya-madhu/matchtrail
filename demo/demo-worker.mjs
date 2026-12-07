@@ -1,19 +1,19 @@
 "use strict";
 
+import { loadPyodide } from "https://cdn.jsdelivr.net/pyodide/v314.0.8/full/pyodide.mjs";
+
 const runtimeUrl = "https://cdn.jsdelivr.net/pyodide/v314.0.8/full/";
 const sources = ["orders", "receipts", "invoices"];
 let runtime;
 
 async function initialize() {
-  importScripts(runtimeUrl + "pyodide.js");
   const response = await fetch("./matching.py");
   if (!response.ok) throw new Error("Matching module was not found.");
   const python = await loadPyodide({ indexURL: runtimeUrl });
-  python.FS.writeFile("matching.py", await response.text());
+  python.runPython(await response.text());
   python.runPython(`
 import json
 from pathlib import Path
-from matching import SCHEMAS, reconcile, snapshot_id
 
 def run_import():
     inputs = {kind: Path(f"{kind}.csv").read_bytes() for kind in SCHEMAS}
@@ -38,7 +38,8 @@ self.onmessage = async ({ data: { id, buffers } }) => {
         if (python.FS.analyzePath(name + ".csv").exists) python.FS.unlink(name + ".csv");
       }
     }
-  } catch {
+  } catch (error) {
+    console.error("Ledgerline import worker failed.", error);
     runtime = undefined;
     self.postMessage({ id, unavailable: true });
   }
