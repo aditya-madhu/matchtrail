@@ -1,0 +1,45 @@
+"use strict";
+
+const runtimeUrl = "https://cdn.jsdelivr.net/pyodide/v314.0.8/full/";
+const sources = ["orders", "receipts", "invoices"];
+let runtime;
+
+async function initialize() {
+  importScripts(runtimeUrl + "pyodide.js");
+  const response = await fetch("./matching.py");
+  if (!response.ok) throw new Error("Matching module was not found.");
+  const python = await loadPyodide({ indexURL: runtimeUrl });
+  python.FS.writeFile("matching.py", await response.text());
+  python.runPython(`
+import json
+from pathlib import Path
+from matching import SCHEMAS, reconcile, snapshot_id
+
+def run_import():
+    inputs = {kind: Path(f"{kind}.csv").read_bytes() for kind in SCHEMAS}
+    try:
+        invoices, counts = reconcile(inputs)
+    except ValueError as error:
+        return json.dumps({"error": str(error)})
+    return json.dumps({"result": {"id": snapshot_id(inputs), "invoices": invoices, "counts": counts}})
+`);
+  return python;
+}
+
+self.onmessage = async ({ data: { id, buffers } }) => {
+  try {
+    runtime ||= initialize();
+    const python = await runtime;
+    try {
+      sources.forEach((name, index) => python.FS.writeFile(name + ".csv", new Uint8Array(buffers[index])));
+      self.postMessage({ id, ...JSON.parse(python.runPython("run_import()")) });
+    } finally {
+      for (const name of sources) {
+        if (python.FS.analyzePath(name + ".csv").exists) python.FS.unlink(name + ".csv");
+      }
+    }
+  } catch {
+    runtime = undefined;
+    self.postMessage({ id, unavailable: true });
+  }
+};

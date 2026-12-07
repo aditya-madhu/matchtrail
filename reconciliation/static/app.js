@@ -53,6 +53,7 @@ function notify(message, error = false) {
 }
 
 async function api(path, options) {
+  if (window.ledgerlineDemo) return window.ledgerlineDemo.request(path, options);
   const response = await fetch(path, options);
   if (!response.ok) {
     const body = await response.json().catch(() => null);
@@ -237,7 +238,11 @@ function render() {
     view.innerHTML = '<section class="card message">Import your three CSV files to start a reconciliation run.</section>';
     return;
   }
-  exportLink.href = runPath() + "/results.csv";
+  if (window.ledgerlineDemo) {
+    window.ledgerlineDemo.setExport(exportLink, run);
+  } else {
+    exportLink.href = runPath() + "/results.csv";
+  }
   const invoices = run.invoices;
   const totals = counts(invoices);
   $("#nav-count").textContent = totals.needs_review;
