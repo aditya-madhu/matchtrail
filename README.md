@@ -2,6 +2,10 @@
 
 Ledgerline compares purchase orders, goods receipts, and vendor invoices at the PO-line level. It automatically matches clean invoices, sends exceptions to a review queue with the numbers that triggered each finding, and records reviewer decisions with a timestamp and note.
 
+**[Try the live demo](https://aditya-madhu.github.io/ledgerline/)** · No sign-in required.
+
+The demo opens with 12 sample invoices. Open **INV-1081** in the review queue to compare the 80 units billed with the 60 units received, then record a decision and export the result. You can also select your own CSVs. The matching engine runs in the browser, and the run and review history are saved in that browser.
+
 ## Run locally
 
 From this directory with Python 3.11 or newer:
@@ -44,3 +48,5 @@ The application reviews each uploaded snapshot independently. Include the releva
 ```powershell
 python -m unittest discover -s tests -v
 ```
+
+GitHub Actions builds and deploys the public demo to GitHub Pages. To preview that version locally, run `python demo/build.py _site` and then `python -m http.server 8768 --directory _site`.
