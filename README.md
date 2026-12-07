@@ -1,10 +1,60 @@
-# MatchTrail
+<h1 align="center">MatchTrail</h1>
 
-MatchTrail compares purchase orders, goods receipts, and vendor invoices at the PO-line level. It automatically matches clean invoices, sends exceptions to a review queue with the numbers that triggered each finding, and records reviewer decisions with a timestamp and note.
+<p align="center"><strong>Three-way invoice reconciliation for accounts payable</strong></p>
 
-**[Try the live demo](https://aditya-madhu.github.io/matchtrail/)** · No sign-in required.
+<p align="center">
+  <a href="https://aditya-madhu.github.io/matchtrail/"><strong>Open the live demo ↗</strong></a>
+  &nbsp;·&nbsp; <a href="#try-the-workflow">Try the workflow</a>
+  &nbsp;·&nbsp; <a href="#run-locally">Run locally</a>
+</p>
 
-The demo opens with 12 sample invoices. Open **INV-1081** in the review queue to compare the 80 units billed with the 60 units received, then record a decision and export the result. You can also select your own CSVs. The matching engine runs in the browser, and the run and review history are saved in that browser.
+<p align="center">
+  <a href="https://github.com/aditya-madhu/matchtrail/actions/workflows/pages.yml"><img src="https://github.com/aditya-madhu/matchtrail/actions/workflows/pages.yml/badge.svg?branch=main" alt="Demo deployment workflow status"></a>
+</p>
+
+MatchTrail checks whether a vendor billed for what was ordered and received. It matches clean invoices automatically and gives reviewers the quantities, prices, and source references behind each exception.
+
+[![MatchTrail dashboard showing 12 sample invoices, 7 automatic matches, and 5 exceptions](docs/images/dashboard.jpg)](https://aditya-madhu.github.io/matchtrail/)
+
+## Try the workflow
+
+The [live demo](https://aditya-madhu.github.io/matchtrail/) opens with **12 sample invoices, 7 automatic matches, and 5 exceptions**. No sign-in is required.
+
+| Step | What to look for |
+| --- | --- |
+| Open **INV-1081** in **Review queue** | The PO and invoice both show 80 units. Two goods receipts add up to 60. |
+| Record a decision | Choose **Reject invoice**, enter a reviewer name, and note the 20-unit shortfall. |
+| Open **Audit history**, then **Export CSV** | The audit entry records who decided and why. The CSV includes the decision alongside the original finding. |
+
+<details>
+<summary>See the invoice review screen</summary>
+
+<p><img src="docs/images/invoice-review.jpg" width="530" alt="Invoice INV-1081 showing 80 units ordered, 60 received, 80 billed, and the review decision form"></p>
+
+</details>
+
+## How it works
+
+```mermaid
+flowchart LR
+    PO["Purchase orders"] --> Match["Compare each PO line"]
+    GR["Goods receipts"] --> Match
+    INV["Vendor invoices"] --> Match
+    Match -->|Passes checks| Cleared["Auto-matched"]
+    Match -->|Finding raised| Queue["Exception review"]
+    Queue --> Audit["Decision and audit entry"]
+    Cleared --> Export["CSV results"]
+    Audit --> Export
+```
+
+- **Line-level checks** flag duplicate invoices, price and currency mismatches, missing PO lines, missing receipts, partial deliveries, and overbilling.
+- **Quantity checks** add up receipts and eligible invoices against each PO line. Two invoices that jointly exceed received quantities both go to review.
+- **Repeat imports** reopen the same run for identical input files and keep its decisions. Each exception accepts one final decision with a reviewer, note, and timestamp.
+
+| Mode | Stack | Storage |
+| --- | --- | --- |
+| Public demo | JavaScript UI, Python matching in a Pyodide worker, GitHub Pages | Runs and reviews saved in the visitor's browser. CSVs are processed there. |
+| Local app | FastAPI, Python matching, JavaScript UI | SQLite by default, with optional PostgreSQL. |
 
 ## Run locally
 
@@ -20,16 +70,12 @@ Open [MatchTrail](http://127.0.0.1:8766). The first visit loads the bundled samp
 
 To use PostgreSQL, install `requirements-postgres.txt`, create an empty database, and set `DATABASE_URL` to its PostgreSQL connection string before starting the server. The app creates its tables on startup. The SQLite path is the default for the standalone demo.
 
-## Try the workflow
-
-1. Open the sample run. It contains 12 invoices, with seven automatic matches and five exceptions.
-2. Open **INV-1081** in the review queue. It bills 80 units, while two receipts total 60.
-3. Record a rejection with a reviewer name and a note. The invoice leaves the open queue, and the decision appears in **Audit history**.
-4. Export the run to CSV. It includes the original findings plus the decision, reviewer, timestamp, and note.
-
-The sample also includes a multi-line invoice, a price mismatch, two documents with the same vendor invoice number, and an invoice whose PO has no receipts.
-
 ## Import format
+
+Start with the [sample CSVs](https://aditya-madhu.github.io/matchtrail/assets/matchtrail-sample.zip). Include the relevant invoice and receipt history in each upload because runs are evaluated independently.
+
+<details>
+<summary>CSV columns and matching rules</summary>
 
 | File | Required columns |
 | --- | --- |
@@ -39,9 +85,11 @@ The sample also includes a multi-line invoice, a price mismatch, two documents w
 
 The UI downloads all three templates together. The importer accepts UTF-8 CSVs with up to 10,000 data rows and 2 MiB per file. Dates use `YYYY-MM-DD`. Quantities are positive decimals and prices are nonnegative decimals, each with up to four decimal places. A receipt file may contain headers only. Use the same `invoice_id` on every line of one invoice and a different `invoice_id` for each separately received document. Vendor names are compared without case.
 
-Matching uses exact unit prices and exact currency codes. Receipt quantities and valid, non-duplicate billed quantities are summed by PO line across the snapshot. If multiple invoices jointly exceed the received or ordered quantity, each affected invoice is flagged for review. Duplicate detection uses vendor plus invoice number and flags every document in the duplicate group. Review preserves the original findings. Each exception accepts one terminal decision. An identical upload reopens its existing run and preserves decisions.
+Matching compares exact unit prices and currency codes. It sums receipt quantities and valid, non-duplicate billed quantities by PO line. Duplicate detection uses vendor plus invoice number and flags every document in the duplicate group.
 
-The application reviews each uploaded snapshot independently. Include the relevant billing and receipt history in each upload. It records reviewer names as entered and runs as a single trusted local workspace.
+</details>
+
+The local app runs as a single trusted workspace and records reviewer names as entered.
 
 ## Checks
 
