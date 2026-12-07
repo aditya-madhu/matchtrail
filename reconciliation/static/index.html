@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#112c27">
+  <title>Ledgerline — Invoice reconciliation</title>
+  <link rel="stylesheet" href="/static/style.css">
+  <script src="/static/app.js" defer></script>
+</head>
+<body>
+  <div class="layout">
+    <aside class="sidebar" aria-label="Workspace navigation">
+      <div class="brand"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span><div>Ledgerline<small>Accounts payable</small></div></div>
+      <div class="nav-group">
+        <p class="nav-label">Workspace</p>
+        <nav>
+          <button class="nav-item active" data-view="overview" aria-current="page"><span aria-hidden="true">▦</span> Overview</button>
+          <button class="nav-item" data-view="queue"><span aria-hidden="true">☷</span> Review queue <b id="nav-count" hidden></b></button>
+          <button class="nav-item" data-view="audit"><span aria-hidden="true">◷</span> Audit history</button>
+        </nav>
+      </div>
+      <div class="sidebar-end">
+        <a href="/api/sample.zip" class="sample-link"><span aria-hidden="true">↓</span> Download sample CSVs</a>
+        <div class="workspace"><span class="workspace-avatar" aria-hidden="true">AP</span><div>Payables workspace<small>Local demo</small></div></div>
+      </div>
+    </aside>
+    <main id="workspace">
+      <header class="topbar">
+        <div class="breadcrumb">Workspace <span aria-hidden="true">/</span> <strong id="crumb">Overview</strong></div>
+        <label class="run-switch"><span>Run</span><select id="run-select" aria-label="Reconciliation run" disabled><option>Loading…</option></select></label>
+      </header>
+      <div class="content">
+        <div class="page-header">
+          <div>
+            <div class="eyebrow"><span aria-hidden="true"></span> Accounts payable</div>
+            <h1 id="page-title">Invoice reconciliation</h1>
+            <p id="page-caption">Compare purchase orders, receipts, and invoices in one place.</p>
+          </div>
+          <div class="actions"><a class="button secondary" id="export-link" hidden><span aria-hidden="true">↓</span> Export CSV</a><button class="button primary" id="open-import"><span aria-hidden="true">+</span> Import CSVs</button></div>
+        </div>
+        <div id="notice" role="status" hidden></div>
+        <div id="view" aria-busy="true"><div class="card message">Loading reconciliation run…</div></div>
+      </div>
+    </main>
+  </div>
+
+  <dialog id="import-dialog" aria-labelledby="import-title">
+    <form id="import-form">
+      <div class="dialog-head"><div><h2 id="import-title">Import a reconciliation run</h2><p>Upload all three UTF-8 CSVs to compare a snapshot.</p></div><button type="button" class="icon-button" data-close aria-label="Close import">×</button></div>
+      <div class="file-list">
+        <label class="file-field"><span class="file-mark" aria-hidden="true">▤</span><span><strong>Purchase orders</strong><small>PO lines, quantities, and agreed prices</small></span><input name="orders" type="file" accept=".csv,text/csv" required></label>
+        <label class="file-field"><span class="file-mark" aria-hidden="true">▤</span><span><strong>Goods receipts</strong><small>Received quantities by PO line</small></span><input name="receipts" type="file" accept=".csv,text/csv" required></label>
+        <label class="file-field"><span class="file-mark" aria-hidden="true">▤</span><span><strong>Vendor invoices</strong><small>Billed quantities, prices, and invoice IDs</small></span><input name="invoices" type="file" accept=".csv,text/csv" required></label>
+      </div>
+      <p class="import-help">Up to 2 MB and 10,000 rows per file. <a href="/api/sample.zip">Get the CSV templates</a>.</p>
+      <p class="form-error" role="alert" hidden></p>
+      <div class="dialog-actions"><button type="button" class="button secondary" data-close>Cancel</button><button class="button primary" type="submit">Run reconciliation</button></div>
+    </form>
+  </dialog>
+  <dialog class="drawer" id="detail-dialog" aria-labelledby="drawer-title"><div id="drawer-body"></div></dialog>
+</body>
+</html>

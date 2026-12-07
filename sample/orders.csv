@@ -1,0 +1,13 @@
+po_number,po_line,vendor,sku,ordered_qty,unit_price,currency
+PO-2401,1,Atlas Industrial,BOLT-M12,120,12.50,USD
+PO-2402,1,Northstar Supply,CHAIN-40,80,62,USD
+PO-2403,1,Meridian Electric,RELAY-R4,30,82,USD
+PO-2403,2,Meridian Electric,SOCKET-R4,30,16,USD
+PO-2404,1,Cedar Packaging,BOX-KRAFT,600,4.20,USD
+PO-2405,1,Harbor Freight Co.,PALLET-48,20,120,USD
+PO-2406,1,Summit Components,BEARING-6,44,72.50,USD
+PO-2407,1,Blue Ridge Tools,GAUGE-10,12,180,USD
+PO-2408,1,Evergreen Office,PAPER-A4,45,26,USD
+PO-2409,1,Orion Materials,PANEL-42,65,105,USD
+PO-2410,1,Praxis Safety,GLOVES-P8,100,8.50,USD
+PO-2411,1,Atlas Industrial,GASKET-D6,54,38,USD
