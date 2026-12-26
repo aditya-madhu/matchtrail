@@ -58,12 +58,23 @@ flowchart LR
 
 ## Run locally
 
-From this directory with Python 3.11 or newer:
+Use Python 3.11 or newer from the repository root.
+
+**Windows PowerShell**
 
 ```powershell
 python -m venv .venv
 .\.venv\Scripts\python -m pip install -r requirements.txt
 .\.venv\Scripts\python -m uvicorn reconciliation.app:app --host 127.0.0.1 --port 8766
+```
+
+**macOS and Linux**
+
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
+python -m uvicorn reconciliation.app:app --host 127.0.0.1 --port 8766
 ```
 
 Open [MatchTrail](http://127.0.0.1:8766). The first visit loads the bundled sample into the local SQLite database. Set `INVOICE_DB_PATH` to customize the default path, `data/reconciliation.sqlite3`. The [OpenAPI console](http://127.0.0.1:8766/docs) documents the import, run, review, and export endpoints.
@@ -93,8 +104,10 @@ The local app runs as a single trusted workspace and records reviewer names as e
 
 ## Checks
 
+Stop the local server with `Ctrl+C`. On macOS or Linux, use `python` in the activated environment in place of `.\.venv\Scripts\python.exe` below.
+
 ```powershell
-python -m unittest discover -s tests -v
+.\.venv\Scripts\python.exe -m unittest discover -s tests -v
 ```
 
-GitHub Actions builds and deploys the public demo to GitHub Pages. To preview that version locally, run `python demo/build.py _site` and then `python -m http.server 8768 --directory _site`.
+GitHub Actions builds and deploys the public demo to GitHub Pages. To preview that version locally, run `python demo/build.py _site` and then `python -m http.server 8768 --bind 127.0.0.1 --directory _site`.
